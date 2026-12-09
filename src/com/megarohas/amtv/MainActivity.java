@@ -40,6 +40,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -92,9 +93,44 @@ public class MainActivity extends Activity {
     private String storefrontReload;                          // the storefront the site was reopened in
     private String pendingPlay;                               // `--es play ra.…`, kept until the page takes it
 
+    static final String EXTRA_PROFILE_CHOSEN = "profileChosen";
+    private static int processProfile = -1;                   // whose WebView data this process uses
+    private Profiles profiles;
+    private int profile;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        profiles = new Profiles(this, localized().getString(R_string("profile_default")));   // the "%1$d" kept
+        if (processProfile < 0) profiles.wipePending(this);  // no WebView yet in this process: safe
+        Intent i = getIntent();
+        // "Who's listening?" on a plain start with several profiles; not after a switch (already
+        // picked), nor for a voice command or a station to play (those go to the last profile).
+        boolean ask = processProfile < 0 && state == null && profiles.list().size() > 1 && i != null
+                && !i.getBooleanExtra(EXTRA_PROFILE_CHOSEN, false) && i.getStringExtra("play") == null && i.getStringExtra("cmd") == null;
+        if (ask) pickProfile();
+        else start(profiles.current());
+    }
+
+    /** Open the WebView on a profile's data. A process already on another profile starts over. */
+    private void start(int id) {
+        pickerUp = false;
+        if (processProfile >= 0 && processProfile != id) {
+            restartInto(id);
+            return;
+        }
+        if (processProfile < 0) {
+            String sfx = Profiles.suffix(id);
+            if (sfx != null) WebView.setDataDirectorySuffix(sfx);
+            processProfile = id;
+        }
+        profile = id;
+        profiles.setCurrent(id);
+        Log.i(TAG, "profile " + id);
+        init();
+    }
+
+    private void init() {
         WebView.setWebContentsDebuggingEnabled(true);         // reachable only through adb
         CookieManager.getInstance().setAcceptCookie(true);
         AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
@@ -133,6 +169,7 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         started = true;
+        if (pages == null) return;                            // still asking whose profile
         pages.removeCallbacks(pauseIfLeft);
         checkScreenReader();                                  // turned on in Settings meanwhile
     }
@@ -142,6 +179,7 @@ public class MainActivity extends Activity {
     protected void onStop() {
         super.onStop();
         started = false;
+        if (pages == null) return;
         pages.postDelayed(pauseIfLeft, 1200);
     }
 
@@ -150,7 +188,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
-        playFrom(i);
+        if (web != null) playFrom(i);
     }
 
     /**
@@ -427,7 +465,7 @@ public class MainActivity extends Activity {
     // whatever the account), and MusicKit then refuses to play an account from another country
     // (CONTENT_EQUIVALENT). The page reports the account's storefront once signed in; it is kept here.
     private String home() {
-        String sf = getSharedPreferences("amtv", MODE_PRIVATE).getString("storefront", "");
+        String sf = getSharedPreferences("amtv", MODE_PRIVATE).getString(Profiles.storefrontKey(profile), "");
         return STOREFRONT.matcher(sf).matches() ? "https://music.apple.com/" + sf + "/search" : HOME;
     }
 
@@ -686,7 +724,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void storefront(String account, String page) {
             if (account == null || !STOREFRONT.matcher(account).matches()) return;
-            getSharedPreferences("amtv", MODE_PRIVATE).edit().putString("storefront", account).apply();
+            getSharedPreferences("amtv", MODE_PRIVATE).edit().putString(Profiles.storefrontKey(profile), account).apply();
             if (account.equals(page)) return;
             runOnUiThread(() -> {
                 if (account.equals(storefrontReload)) return;     // reopened there already: don't loop
@@ -712,6 +750,280 @@ public class MainActivity extends Activity {
         public void exit() {
             runOnUiThread(() -> moveTaskToBack(true));
         }
+
+        /** {"current":id,"list":[{"id","name"}]}: the profiles, for Settings. */
+        @JavascriptInterface
+        public String profiles() {
+            return profiles.json(profile);
+        }
+
+        /** Switch to another profile: the app starts over on its sign-in. */
+        @JavascriptInterface
+        public void useProfile(int id) {
+            runOnUiThread(() -> {
+                if (id != profile && profiles.get(id) != null) restartInto(id);
+            });
+        }
+
+        /** Create a profile and switch to it: it starts signed out, and takes the account's name at sign-in. */
+        @JavascriptInterface
+        public void addProfile() {
+            runOnUiThread(() -> {
+                int id = profiles.add("");
+                if (id >= 0) restartInto(id);
+            });
+        }
+
+        @JavascriptInterface
+        public void renameProfile() {
+            runOnUiThread(() -> {
+                Profiles.Profile p = profiles.get(profile);
+                askName(str("profile_rename"), p == null ? "" : p.name, name -> {
+                    profiles.rename(profile, name);
+                    web.evaluateJavascript("window.__tv&&__tv.profilesChanged&&__tv.profilesChanged()", null);
+                });
+            });
+        }
+
+        /**
+         * The signed-in account's Apple Music profile picture (an mzstatic.com URL), or "" for none:
+         * kept for the top bar and downloaded for "Who's listening?", which shows before any page.
+         */
+        @JavascriptInterface
+        public void profilePhoto(String url) {
+            int id = profile;
+            String u = Profiles.photoUrl(url);
+            File f = Profiles.photoFile(MainActivity.this, id);
+            if (!profiles.setPhoto(id, u) && (u.isEmpty() || f.exists())) return;
+            new Thread(() -> downloadPhoto(u, f), "amtv-avatar").start();
+        }
+
+        /** The account's name from its Apple Music profile: names the profile unless someone named it. */
+        @JavascriptInterface
+        public boolean profileAccountName(String name) {
+            return profiles.setAccountName(profile, name);
+        }
+
+        /**
+         * Delete a profile with its sign-in and data. The one in use too: the app then starts over on
+         * the profiles left ("Who's listening?" when several), or signed out on a fresh one if none.
+         */
+        @JavascriptInterface
+        public boolean deleteProfile(int id) {
+            if (id != profile) return profiles.remove(MainActivity.this, id, profile);
+            if (profiles.get(id) == null) return false;
+            int left = profiles.removeInUse(id);
+            runOnUiThread(() -> restart(left > 1));
+            return true;
+        }
+    }
+
+    // ---------------------------------------------------------------- profiles
+
+    /**
+     * "Who's listening?" before anything loads, full screen like Netflix: a round avatar per profile
+     * (and "+" to add one), the last one used focused. The chosen profile's WebView data opens.
+     */
+    private void pickProfile() {
+        float dp = getResources().getDisplayMetrics().density;
+        java.util.List<Profiles.Profile> l = profiles.list();
+        int cur = profiles.current();
+
+        android.widget.LinearLayout page = new android.widget.LinearLayout(this);
+        page.setOrientation(android.widget.LinearLayout.VERTICAL);
+        page.setGravity(Gravity.CENTER);
+        page.setBackgroundColor(Color.BLACK);
+        TextView title = new TextView(this);
+        title.setText(str("profile_who"));
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(34);
+        title.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        title.setGravity(Gravity.CENTER);
+        page.addView(title);
+
+        android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        row.setPadding(0, (int) (48 * dp), 0, 0);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
+        page.setClipChildren(false);
+        page.addView(row);
+
+        View first = null;
+        for (Profiles.Profile p : l) {
+            View t = profileTile(p.name, initial(p.name), avatarColor(p.id), Profiles.photoFile(this, p.id), v -> start(p.id));
+            row.addView(t);
+            if (p.id == cur || first == null) first = t;
+        }
+        if (l.size() < Profiles.MAX) row.addView(profileTile(str("profile_add"), "+", 0xFF3A3A3C, null, v -> {
+            int id = profiles.add("");                        // named after its account at sign-in
+            start(id >= 0 ? id : cur);
+        }));
+        setContentView(page);
+        pickerUp = true;
+        View focus = first;
+        page.post(() -> focus.requestFocus());
+    }
+
+    private boolean pickerUp;                                 // Back on the picker: the last profile
+
+    /** One avatar of the picker: a coloured circle with an initial, the name under it; grows when focused. */
+    private View profileTile(String name, String letter, int color, File photo, View.OnClickListener pick) {
+        float dp = getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout t = new android.widget.LinearLayout(this);
+        t.setOrientation(android.widget.LinearLayout.VERTICAL);
+        t.setGravity(Gravity.CENTER_HORIZONTAL);
+        t.setPadding((int) (22 * dp), (int) (10 * dp), (int) (22 * dp), (int) (10 * dp));
+        t.setFocusable(true);
+        t.setClickable(true);
+        // The focused avatar grows past its box: nothing on the way may clip it to a square.
+        t.setClipToPadding(false);
+        t.setClipChildren(false);
+        t.setOnClickListener(pick);
+
+        android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        circle.setColor(color);
+        // The circle (and the white ring when focused) behind either the picture or the initial.
+        FrameLayout av = new FrameLayout(this);
+        av.setBackground(circle);
+        int size = (int) (120 * dp), ring = (int) (5 * dp);
+        android.graphics.Bitmap bmp = photo != null && photo.exists() ? android.graphics.BitmapFactory.decodeFile(photo.getPath()) : null;
+        if (bmp != null) {
+            ImageView img = new ImageView(this);
+            img.setImageBitmap(bmp);
+            img.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            img.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View v, Outline o) {
+                    o.setOval(0, 0, v.getWidth(), v.getHeight());
+                }
+            });
+            img.setClipToOutline(true);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -1);
+            lp.setMargins(ring, ring, ring, ring);
+            av.addView(img, lp);
+        } else {
+            TextView letterView = new TextView(this);
+            letterView.setText(letter);
+            letterView.setTextColor(Color.WHITE);
+            letterView.setTextSize(44);
+            letterView.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+            letterView.setGravity(Gravity.CENTER);
+            av.addView(letterView, new FrameLayout.LayoutParams(-1, -1));
+        }
+        t.addView(av, new android.widget.LinearLayout.LayoutParams(size, size));
+
+        TextView nm = new TextView(this);
+        nm.setText(name);
+        nm.setTextColor(0xFF8E8E93);
+        nm.setTextSize(17);
+        nm.setGravity(Gravity.CENTER);
+        nm.setSingleLine(true);
+        nm.setEllipsize(TextUtils.TruncateAt.END);
+        nm.setMaxWidth((int) (150 * dp));
+        nm.setPadding(0, (int) (14 * dp), 0, 0);
+        t.addView(nm);
+
+        t.setOnFocusChangeListener((v, on) -> {
+            circle.setStroke(on ? (int) (4 * dp) : 0, Color.WHITE);
+            nm.setTextColor(on ? Color.WHITE : 0xFF8E8E93);
+            av.animate().scaleX(on ? 1.12f : 1f).scaleY(on ? 1.12f : 1f).setDuration(150).start();
+        });
+        return t;
+    }
+
+    /** The same colours as the avatar in the interface's top bar (tv_core.js AVATAR_COLORS). */
+    static int avatarColor(int id) {
+        int[] c = { 0xFFFA233B, 0xFF0A84FF, 0xFF30D158, 0xFFFF9F0A, 0xFFBF5AF2, 0xFF64D2FF, 0xFFFF6482, 0xFFAC8E68 };
+        return c[Math.abs(id) % c.length];
+    }
+
+    static String initial(String name) {
+        String n = name == null ? "" : name.trim();
+        return n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private void askName(String title, String initial, java.util.function.Consumer<String> done) {
+        askName(title, initial, done, null);
+    }
+
+    /** A name typed with the TV keyboard; empty means the default "Profile N". */
+    private void askName(String title, String initial, java.util.function.Consumer<String> done, Runnable cancelled) {
+        android.widget.EditText in = new android.widget.EditText(this);
+        in.setSingleLine(true);
+        in.setText(initial);
+        in.setSelection(in.getText().length());
+        in.setHint(str("profile_name"));
+        in.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(Profiles.MAX_NAME) });
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(in);
+        boolean[] answered = { false };
+        android.app.AlertDialog d = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(title)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (x, w) -> {
+                    answered[0] = true;
+                    done.accept(in.getText().toString());
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener(x -> {
+                    if (!answered[0] && cancelled != null) cancelled.run();
+                })
+                .create();
+        in.setOnEditorActionListener((v, action, ev) -> {
+            d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+            return true;
+        });
+        d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        d.show();
+    }
+
+    private static void downloadPhoto(String url, File f) {
+        if (url.isEmpty()) {
+            f.delete();
+            return;
+        }
+        File tmp = new File(f.getPath() + ".part");
+        try {
+            f.getParentFile().mkdirs();
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(10000);
+            try (InputStream in = c.getInputStream(); java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                byte[] b = new byte[16384];
+                int n, total = 0;
+                while ((n = in.read(b)) > 0) {
+                    total += n;
+                    if (total > 2 * 1024 * 1024) throw new IOException("picture too big");
+                    out.write(b, 0, n);
+                }
+            } finally {
+                c.disconnect();
+            }
+            if (!tmp.renameTo(f)) throw new IOException("rename");
+            Log.i(TAG, "profile picture saved");
+        } catch (IOException e) {
+            tmp.delete();
+            Log.w(TAG, "profile picture: " + e);
+        }
+    }
+
+    /** A WebView's data directory is set once per process: start over in a new one (Restart). */
+    private void restartInto(int id) {
+        Log.i(TAG, "profile " + profile + " -> " + id + ": restarting");
+        profiles.setCurrent(id);
+        restart(false);
+    }
+
+    /** Start over in a new process; ask: show "Who's listening?" there. */
+    private void restart(boolean ask) {
+        if (web != null) CookieManager.getInstance().flush();
+        startActivity(new Intent(this, Restart.class).putExtra(Restart.EXTRA_PID, android.os.Process.myPid())
+                .putExtra(Restart.EXTRA_ASK, ask));
     }
 
     private void setTv(boolean on) {
@@ -856,6 +1168,13 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (web == null) {                                    // "Who's listening?" is up
+            if (pickerUp && e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                if (e.getAction() == KeyEvent.ACTION_UP) start(profiles.current());
+                return true;
+            }
+            return super.dispatchKeyEvent(e);
+        }
         int k = e.getKeyCode();
         if (splash != null && k != KeyEvent.KEYCODE_BACK) return true;   // nothing to press yet
         if (tv && tvDispatch(e)) return true;
@@ -917,11 +1236,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        CookieManager.getInstance().flush();
+        if (web != null) CookieManager.getInstance().flush();   // never before the profile's directory is set
     }
 
     @Override
     protected void onDestroy() {
+        if (web == null) {                                    // left at "Who's listening?"
+            super.onDestroy();
+            return;
+        }
         unregisterReceiver(dreams);
         AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         am.removeAccessibilityStateChangeListener(a11yChanged);

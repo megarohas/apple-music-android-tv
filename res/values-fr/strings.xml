@@ -7,4 +7,9 @@
     <string name="status_play">Lancement de la musique…</string>
     <string name="error_open">Impossible d’ouvrir %1$s</string>
     <string name="error_retry">Appuyez sur OK pour réessayer</string>
+    <string name="profile_who">Qui écoute ?</string>
+    <string name="profile_add">Ajouter un profil</string>
+    <string name="profile_rename">Renommer ce profil</string>
+    <string name="profile_name">Nom du profil</string>
+    <string name="profile_default">Profil %1$d</string>
 </resources>
