@@ -378,11 +378,24 @@
 
   // ---------------------------------------------------------------- settings
 
+  // Music on after leaving the app (TV home screen, another app): on by default.
+  function keepPlayingItem(item) {
+    const native = window.AmtvNative;
+    if (!native || !native.keepPlayingOn) return null;
+    const label = () => T.t('Музыка вне приложения: %s', native.keepPlayingOn() ? T.t('играет') : T.t('на паузе'));
+    const it = item(label(), T.t('Когда вы выходите на главный экран ТВ или в другое приложение'), () => {
+      native.setKeepPlaying(!native.keepPlayingOn());
+      it.querySelector('.a').textContent = label();
+    });
+    return it;
+  }
+
   S.settings = function (s) {
     const mk = T.mk();
     const item = (label, sub, run) => h('div', { class: 'item f row', onok: run }, h('div', 'tx', h('div', 'a', label), sub ? h('div', 'b', sub) : null));
     s.page.append(h('h1', null, T.t('Настройки')), h('div', 'list set',
       item(T.t('Режим сайта'), T.t('Сайт Apple Music с курсором. «Назад» вернёт сюда.'), () => T.site()),
+      keepPlayingItem(item),
       // Every language under its own name: the item can be found from any of them, and each is one step away.
       item(T.t('Язык'), T.LANGS.map((l) => l[1]).join(' · '), () => T.menu(T.t('Язык'), T.LANGS.map(([id, name]) => (
         { label: name, on: id === T.lang, run: () => { if (id !== T.lang) T.setLang(id); } })))),
