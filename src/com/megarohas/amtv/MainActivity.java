@@ -625,9 +625,20 @@ public class MainActivity extends Activity {
         /** The page focused a text field from a remote key (not a user gesture), so Chromium won't. */
         @JavascriptInterface
         public void keyboard() {
+            runOnUiThread(() -> showKeyboard(web));
+        }
+
+        /**
+         * The same, with where the field is (CSS pixels): it gets a finger tap there, which the browser
+         * takes as the person's own and answers with the keyboard every time. Asking the keyboard
+         * service directly works only now and then: once a search has been typed and sent, OK on the
+         * box focused the field again but the keyboard stayed away. That ask follows as a fallback.
+         */
+        @JavascriptInterface
+        public void keyboard(float x, float y) {
             runOnUiThread(() -> {
-                web.requestFocus();
-                ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(web, 0);
+                tapAt(web, x, y);
+                web.postDelayed(() -> showKeyboard(web), 250);
             });
         }
 
@@ -785,6 +796,12 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    /** Ask the keyboard service for the TV keyboard on a page. */
+    private void showKeyboard(WebView v) {
+        v.requestFocus();
+        ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(v, 0);
+    }
+
     /** A finger tap at CSS-pixel coordinates of a page: to the browser, the person's own tap. */
     private void tapAt(WebView v, float cssX, float cssY) {
         float d = getResources().getDisplayMetrics().density;
@@ -857,6 +874,11 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
+        // The on-screen keyboard's Enter belongs to the field being typed in (it sends the search),
+        // not to the remote's handling, where it would be OK on the page. Only Enter: a phone used as
+        // a remote may send its arrows through the keyboard service too.
+        if ((k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER)
+                && (e.getFlags() & (KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_EDITOR_ACTION)) != 0) return super.dispatchKeyEvent(e);
         if (splash != null && k != KeyEvent.KEYCODE_BACK) return true;   // nothing to press yet
         if (tv && tvDispatch(e)) return true;
         if (signinOnTop() && signinDispatch(e)) return true;

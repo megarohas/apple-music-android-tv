@@ -315,10 +315,14 @@
     let timer = 0, seq = 0, editing = false;
 
     // The box is a button until OK: focusing a field on its own would pop the keyboard on every visit.
+    // The app then taps the field where it is on screen, like a finger: the one way the TV keyboard
+    // comes up every time, including to change a search already made.
     function edit() {
       if (!editing) { editing = true; box.replaceChildren(input); }
       input.focus();
-      T.native.keyboard();
+      const r = input.getBoundingClientRect();
+      if (r.width > 0) T.native.keyboard(Math.round(r.left + Math.min(r.width / 2, 120)), Math.round(r.top + r.height / 2));
+      else T.native.keyboard();
     }
     function stop() {
       if (!editing) return;
