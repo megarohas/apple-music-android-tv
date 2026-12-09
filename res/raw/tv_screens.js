@@ -141,11 +141,20 @@
 
   // ---------------------------------------------------------------- tabs
 
+  // Home's rows: "listen-now", what Apple's own Home asks for. Without that name some accounts get no
+  // rows at all and Home only said "Nothing here yet"; the unnamed list stays as a second try.
+  async function homeRows() {
+    const toRows = (d) => ((d && d.data) || []).map((r) => ({ title: T.title(r), kind: attrs(r).kind, items: rel(r, 'contents').filter(notVideo) }))
+      .filter((r) => r.items.length);
+    const rows = toRows(await T.api('/v1/me/recommendations', { name: 'listen-now', limit: 20, 'include[personal-recommendation]': 'contents',
+      'include[library-playlists]': 'catalog', 'omit[resource]': 'autos' }, 0, true).catch(() => null));
+    if (rows.length) return rows;
+    return toRows(await T.api('/v1/me/recommendations', { limit: 20, 'include[personal-recommendation]': 'contents' }, 0, true));
+  }
+
   S.home = function (s) {
     load(s, async () => {
-      const recs = (await T.api('/v1/me/recommendations', { limit: 20, 'include[personal-recommendation]': 'contents' }, 0, true)).data || [];
-      const rows = recs.map((r) => ({ title: T.title(r), kind: attrs(r).kind, items: rel(r, 'contents').filter(notVideo) }))
-        .filter((r) => r.items.length);
+      const rows = await homeRows();
       // "Top picks": the lead item of each recommendation row, captioned with that row's title.
       const seen = new Set(), picks = [];
       for (const r of rows) {
@@ -161,6 +170,11 @@
         out.push(shelf);
       }
       for (const r of rows) out.push(T.shelf(r.title, r.items, { w: /made for you/i.test(r.title) ? 160 : 130 }));
+      // A new account has few recommendations yet: what was played lately is always something.
+      if (rows.length < 2) {
+        const recent = ((await T.api('/v1/me/recent/played', { limit: 20 }).catch(() => null)) || {}).data || [];
+        if (recent.length) out.unshift(T.shelf(T.t('Недавно прослушанное'), recent.filter(notVideo), { w: 130 }));
+      }
       return out;
     });
   };
