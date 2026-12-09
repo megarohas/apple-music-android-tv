@@ -75,6 +75,7 @@
     T.busy(true, el);
     try {
       mk.shuffleMode = 0;
+      T.autoplay();
       await mk.setQueue({ songs: songs.map((x) => x.id), startWith: i || 0, startPlaying: true });
       if (mk.playbackState !== 2) await mk.play();
       T.onPlay && T.onPlay(songs[i || 0]);
@@ -294,6 +295,16 @@
     upd();
   }
 
+  // Autoplay on/off: OK flips it, the label says where it stands.
+  function autoplayItem(item) {
+    const label = () => T.t('Автовоспроизведение: %s', T.autoplay() ? T.t('вкл.') : T.t('выкл.'));
+    const it = item(label(), T.t('Когда очередь закончится, будет играть похожая музыка'), () => {
+      T.autoplay(!T.autoplay());
+      it.querySelector('.a').textContent = label();
+    });
+    return it;
+  }
+
   // ---------------------------------------------------------------- search
 
   const HISTORY = 'amtv.search';
@@ -382,6 +393,7 @@
     const mk = T.mk();
     const item = (label, sub, run) => h('div', { class: 'item f row', onok: run }, h('div', 'tx', h('div', 'a', label), sub ? h('div', 'b', sub) : null));
     s.page.append(h('h1', null, T.t('Настройки')), h('div', 'list set',
+      autoplayItem(item),
       item(T.t('Режим сайта'), T.t('Сайт Apple Music с курсором. «Назад» вернёт сюда.'), () => T.site()),
       // Every language under its own name: the item can be found from any of them, and each is one step away.
       item(T.t('Язык'), T.LANGS.map((l) => l[1]).join(' · '), () => T.menu(T.t('Язык'), T.LANGS.map(([id, name]) => (
