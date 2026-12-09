@@ -175,7 +175,9 @@
 
   S.radio = function (s) {
     load(s, async () => {
-      const g = (await T.api('/v1/editorial/{sf}/groupings/168577', { platform: 'web', include: 'tabs',
+      // By name, like Browse: the grouping's id differs from country to country (168577 doesn't exist
+      // in France, which has 168877), and with another country's id Radio failed with "reading '0'".
+      const g = (await T.api('/v1/editorial/{sf}/groupings', { name: 'radio', platform: 'web', include: 'tabs',
         extend: 'editorialArtwork', 'limit[contents]': 12 }, 0, true)).data[0];
       const kids = rel(rel(g, 'tabs')[0], 'children').filter((k) => !/watch interviews/i.test(attrs(k).name || ''));
       return editorial(kids);

@@ -204,7 +204,16 @@
   function fetchFresh(key, path, params) {
     return (async () => {
       for (let i = 0; ; i++) {
-        try { return (await T.mk().api.music(path, params || {})).data; }
+        try {
+          const d = (await T.mk().api.music(path, params || {})).data;
+          // An answer that is only errors (e.g. 404, an id unknown in this country): a failure, with
+          // Apple's reason, rather than a crash further on and nothing cached.
+          if (d && d.errors && !d.data && !d.results) {
+            const er = d.errors[0] || {};
+            throw Object.assign(new Error(er.title || er.detail || 'API error'), { errorCode: er.status || er.code });
+          }
+          return d;
+        }
         catch (e) {
           if (i >= 2 || !/50\d|upstream/i.test(String(e && (e.errorCode || e.status || e.message)))) throw e;
           await new Promise(r => setTimeout(r, 400 * (i + 1)));
