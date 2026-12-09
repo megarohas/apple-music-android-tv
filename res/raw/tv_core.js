@@ -787,6 +787,7 @@ h2 { font-size: 18px; font-weight: 600; margin: 0 48px 4px; color: #f2f2f5; whit
       mk.shuffleMode = opts.shuffle ? 1 : 0;
       const q = { [key]: x.id, startPlaying: true };
       if (opts.startWith != null) q.startWith = opts.startWith;
+      T.autoplay();
       await mk.setQueue(q);
       if (mk.playbackState !== 2) await mk.play();
       T.onPlay && T.onPlay(x);
@@ -1119,6 +1120,19 @@ h2 { font-size: 18px; font-weight: 600; margin: 0 48px 4px; color: #f2f2f5; whit
     T.signin();
     T.toast(T.t('Вход в Apple Music слетел — войдите снова'));
   }
+  // Autoplay (Apple's ∞): when the queue runs out, similar music keeps coming instead of silence.
+  // MusicKit forgets it at every start, so it is set again from our choice (on, unless turned off in
+  // Settings) once MusicKit is up, after a sign-in, and before each new queue.
+  const AUTOPLAY = 'amtv.autoplay';
+  T.autoplay = function (on) {
+    if (on !== undefined) { try { localStorage.setItem(AUTOPLAY, on ? '1' : '0'); } catch (e) {} }
+    let want = true;
+    try { want = localStorage.getItem(AUTOPLAY) !== '0'; } catch (e) {}
+    const mk = T.mk();
+    try { if (mk && mk.autoplayEnabled !== want) mk.autoplayEnabled = want; } catch (e) {}
+    return want;
+  };
+
   T.boot = async function () {
     const mk = T.mk();
     if (!mk) return setTimeout(T.boot, 300);
@@ -1130,11 +1144,13 @@ h2 { font-size: 18px; font-weight: 600; margin: 0 48px 4px; color: #f2f2f5; whit
     T.status(mk.isAuthorized ? T.t('Собираю главную…') : T.t('Нужен вход в Apple ID'));
     T.on('playbackStateDidChange', onState);
     onState();
+    T.autoplay();
     T.on('authorizationStatusDidChange', () => {
       diag(Object.assign({ ev: mk.isAuthorized ? 'signed-in' : 'signed-out' }, mkState(mk)));
       clearTimeout(outTimer);
       if (!mk.isAuthorized) { outTimer = setTimeout(() => signedOut(mk), 3000); return; }
       cache.clear();
+      T.autoplay();
       if (signinEl) { signinEl.remove(); signinEl = null; nav.hidden = false; T.toast(T.t('Вы вошли в Apple Music')); }
       T.show();
       storefrontThenPlay(mk);
