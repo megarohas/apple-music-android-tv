@@ -387,6 +387,7 @@
       item(T.t('Язык'), T.LANGS.map((l) => l[1]).join(' · '), () => T.menu(T.t('Язык'), T.LANGS.map(([id, name]) => (
         { label: name, on: id === T.lang, run: () => { if (id !== T.lang) T.setLang(id); } })))),
       item(T.t('Обновить данные'), T.t('Сбросить кэш подборок и медиатеки'), () => { T.forget(''); T.toast(T.t('Кэш сброшен')); }),
+      T.native.updatable && T.native.updatable() ? item(T.t('Проверить обновления'), T.t('Новая версия AMTV с GitHub'), () => T.native.checkUpdate()) : null,
       item(T.t('Выйти из Apple ID'), null, () => T.menu(T.t('Выйти из Apple ID?'), [
         { label: T.t('Отмена'), run: () => {} },
         { label: T.t('Выйти'), run: () => mk.unauthorize().then(() => location.reload()) }]))),
