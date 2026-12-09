@@ -878,13 +878,21 @@ h2 { font-size: 18px; font-weight: 600; margin: 0 48px 4px; color: #f2f2f5; whit
   listeners.push(() => { document.removeEventListener('visibilitychange', onVisibility); clearTimeout(eqTimer); });
 
   // Now-playing marker on the tab; the tab itself stays out of the bar until music first plays.
-  let played = false, awake = null;
+  let played = false, awake = null, awakeOff = 0;
   function onState() {
     const mk = T.mk();
     tabEls.now.classList.toggle('playing', !!mk && (mk.playbackState === 2 || mk.playbackState === 1));
     // While music plays (or is loading/buffering) the TV's screensaver stays away; paused, it may come.
-    const on = !!mk && [1, 2, 6, 8].includes(mk.playbackState);
-    if (on !== awake) { awake = on; try { native.playing && native.playing(on); } catch (e) {} }
+    // Between two songs the state passes through ended/waiting for a moment: letting go of the screen
+    // there put a box idle for a while to sleep at once, and the music with it. So "on" is immediate,
+    // "off" only once the music has stayed stopped for 15 s.
+    const on = !!mk && [1, 2, 6, 7, 8].includes(mk.playbackState);
+    clearTimeout(awakeOff);
+    if (on && awake !== true) { awake = true; try { native.playing && native.playing(true); } catch (e) {} }
+    else if (!on && awake !== false) awakeOff = setTimeout(() => {
+      awake = false;
+      try { native.playing && native.playing(false); } catch (e) {}
+    }, awake === null ? 0 : 15000);
     if (!played && mk && mk.playbackState === 2) played = true;
     tabEls.now.hidden = !played && tab !== 'now';
     eqStep();
