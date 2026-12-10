@@ -88,7 +88,7 @@ final class Profiles {
         int id = sp.getInt(KEY_NEXT_ID, 1);
         for (Profile p : l) id = Math.max(id, p.id + 1);
         sp.edit().putInt(KEY_NEXT_ID, id + 1).commit();
-        l.add(new Profile(id, clean(name, id), "", typed(name)));
+        l.add(new Profile(id, typed(name) ? clean(name, id) : freeName(l), "", typed(name)));
         save(l);
         return id;
     }
@@ -233,6 +233,16 @@ final class Profiles {
             for (Profile p : l) a.put(new JSONObject().put("id", p.id).put("name", p.name).put("photo", p.photo).put("named", p.named));
         } catch (JSONException e) { /* not with these values */ }
         return a;
+    }
+
+    /** "Profile N" for the profile about to be Nth, or the next N no other profile is called: ids keep growing, the names don't. */
+    private String freeName(List<Profile> l) {
+        for (int n = l.size() + 1; ; n++) {
+            String name = String.format(defaultName, n);
+            boolean used = false;
+            for (Profile p : l) if (p.name.equals(name)) used = true;
+            if (!used) return name;
+        }
     }
 
     private String clean(String name, int id) {

@@ -819,7 +819,7 @@ public class MainActivity extends Activity {
     private void confirmDelete(int id) {
         Profiles.Profile p = profiles.get(id);
         if (p == null) return;
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        android.app.AlertDialog d = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(str("profile_delete", p.name))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(str("profile_delete_ok"), (x, w) -> {
@@ -831,6 +831,8 @@ public class MainActivity extends Activity {
                     web.evaluateJavascript("window.__tv&&__tv.profileDeleted&&__tv.profileDeleted(" + ok + "," + js(p.name) + ")", null);
                 })
                 .show();
+        // Focus on Cancel: the remote's OK, pressed once too often, must not delete anyone.
+        d.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).requestFocus();
     }
 
     // ---------------------------------------------------------------- profiles
