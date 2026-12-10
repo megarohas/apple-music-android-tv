@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="status_starting">शुरू हो रहा है…</string>
+    <string name="update_available">अपडेट उपलब्ध है</string>
+    <string name="update_message">AMTV %1$s आ गया है। अभी इंस्टॉल करें? इंस्टॉल होने तक संगीत रुका रहेगा।</string>
+    <string name="update_install">इंस्टॉल करें</string>
+    <string name="update_later">बाद में</string>
+    <string name="update_none">AMTV अप-टू-डेट है</string>
+    <string name="update_allow">AMTV को ऐप इंस्टॉल करने की अनुमति दें, फिर दोबारा कोशिश करें</string>
+    <string name="update_downloading">अपडेट डाउनलोड हो रहा है…</string>
+    <string name="update_failed">अपडेट नहीं हो सका: %1$s</string>
+    <string name="update_not_this_build">यह बिल्ड अपने-आप अपडेट नहीं होता</string>
     <string name="status_opening">Apple Music खुल रहा है…</string>
     <string name="status_interface">इंटरफ़ेस लोड हो रहा है…</string>
     <string name="status_region">आपके देश का Apple Music खुल रहा है…</string>

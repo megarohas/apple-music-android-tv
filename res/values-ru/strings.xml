@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="status_starting">Запускаю…</string>
+    <string name="update_available">Доступно обновление</string>
+    <string name="update_message">Вышла версия AMTV %1$s. Установить сейчас? На время установки музыка остановится.</string>
+    <string name="update_install">Установить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_none">У вас последняя версия AMTV</string>
+    <string name="update_allow">Разрешите AMTV устанавливать приложения и попробуйте снова</string>
+    <string name="update_downloading">Скачиваю обновление…</string>
+    <string name="update_failed">Не удалось обновить: %1$s</string>
+    <string name="update_not_this_build">Эта сборка не обновляется сама</string>
     <string name="status_opening">Открываю Apple Music…</string>
     <string name="status_interface">Загружаю интерфейс…</string>
     <string name="status_region">Открываю Apple Music вашей страны…</string>

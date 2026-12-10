@@ -127,6 +127,8 @@ public class MainActivity extends Activity {
         f.addAction(Intent.ACTION_DREAMING_STOPPED);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(dreams, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(dreams, f);
+        // The update check at start: once the interface is up (Bridge.ready), or after 30 s at the latest.
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::checkUpdateOnce, 30000);
     }
 
     @Override
@@ -638,6 +640,7 @@ public class MainActivity extends Activity {
          */
         @JavascriptInterface
         public void ready() {
+            runOnUiThread(() -> pages.postDelayed(MainActivity.this::checkUpdateOnce, 3000));
             runOnUiThread(() -> {
                 if (!pageReady) return;
                 int gen = splashGen;
@@ -656,6 +659,17 @@ public class MainActivity extends Activity {
             if (text == null) return;
             String t = text.length() > 80 ? text.substring(0, 80) + "…" : text;
             runOnUiThread(() -> setStatus(t));
+        }
+
+        /** Settings: "Check for updates", where this build knows where its updates come from. */
+        @JavascriptInterface
+        public boolean updatable() {
+            return Updater.updatable(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            runOnUiThread(() -> Updater.check(MainActivity.this, true, MainActivity.this::str));
         }
 
         @JavascriptInterface
@@ -719,6 +733,34 @@ public class MainActivity extends Activity {
         cursor.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
         if (!on) cursor.show();
         Log.i(TAG, on ? "tv mode" : "site mode");
+    }
+
+    private boolean updateChecked;
+
+    /**
+     * While the app runs: check again every 12 hours. A TV keeps the app in memory for days, and
+     * coming back to it from the home screen is not a new start, so the start check alone may not
+     * come for weeks. Never while music plays (the screen is kept on): it waits for a quiet moment.
+     */
+    private final Runnable checkUpdateLater = new Runnable() {
+        @Override
+        public void run() {
+            if (isDestroyed()) return;
+            android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            if ((getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0) {
+                h.postDelayed(this, 30 * 60_000L);
+                return;
+            }
+            Updater.check(MainActivity.this, false, MainActivity.this::str);
+            h.postDelayed(this, 12 * 3600_000L);
+        }
+    };
+
+    private void checkUpdateOnce() {
+        if (updateChecked || isFinishing()) return;
+        updateChecked = true;
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(checkUpdateLater, 12 * 3600_000L);
+        Updater.check(this, false, this::str);
     }
 
     private void tvKey(String name) {

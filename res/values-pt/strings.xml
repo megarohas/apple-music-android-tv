@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="status_starting">Iniciando…</string>
+    <string name="update_available">Atualização disponível</string>
+    <string name="update_message">O AMTV %1$s foi lançado. Instalar agora? A música para durante a instalação.</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_later">Mais tarde</string>
+    <string name="update_none">O AMTV está atualizado</string>
+    <string name="update_allow">Permita que o AMTV instale apps e tente de novo</string>
+    <string name="update_downloading">Baixando a atualização…</string>
+    <string name="update_failed">Falha na atualização: %1$s</string>
+    <string name="update_not_this_build">Esta versão não se atualiza sozinha</string>
     <string name="status_opening">Abrindo o Apple Music…</string>
     <string name="status_interface">Carregando a interface…</string>
     <string name="status_region">Abrindo o Apple Music do seu país…</string>
