@@ -87,8 +87,12 @@ public class MainActivity extends Activity {
     private final Runnable pauseIfLeft = () -> {
         if (started || dreaming) return;
         Log.i(TAG, "left the app: pause");
-        web.evaluateJavascript("try{MusicKit.getInstance().pause()}catch(e){}", null);
+        // A line in the page's diagnostics log: music that stops "by itself" may be this.
+        web.evaluateJavascript("try{if(MusicKit.getInstance().isPlaying&&window.__amtv)__amtv.diag({ev:'paused-left-app'})}catch(e){}"
+                + "try{MusicKit.getInstance().pause()}catch(e){}", null);
     };
+    private boolean musicOn;                                  // the page says music plays (Bridge.playing)
+    private String pendingDiag;                               // a diagnostics line for the next page load
     private String storefrontReload;                          // the storefront the site was reopened in
     private String pendingPlay;                               // `--es play ra.…`, kept until the page takes it
 
@@ -546,6 +550,10 @@ public class MainActivity extends Activity {
             Log.i(TAG, "page finished " + url);
             if (!pageReady) setStatus(str("status_interface"));
             v.evaluateJavascript(pageJs, null);
+            if (pendingDiag != null) {
+                v.evaluateJavascript("window.__amtv&&__amtv.diag(" + pendingDiag + ")", null);
+                pendingDiag = null;
+            }
             pageReady = true;
             flushPlay();
         }
@@ -569,6 +577,9 @@ public class MainActivity extends Activity {
             // The 2 GB box may kill the renderer under memory pressure: start over instead of crashing.
             Log.w(TAG, "renderer gone, crashed=" + d.didCrash());
             if (v == web) {
+                // The music went with it: say so in the diagnostics once the page is back.
+                pendingDiag = "{ev:'renderer-gone',crashed:" + d.didCrash() + ",playing:" + musicOn + "}";
+                setPlaying(false);
                 pageReady = false;
                 for (WebView p : popups) { pages.removeView(p); p.destroy(); }
                 popups.clear();
@@ -666,11 +677,7 @@ public class MainActivity extends Activity {
         /** Music is playing: keep the screen on so the TV's screensaver doesn't cover the player. */
         @JavascriptInterface
         public void playing(boolean on) {
-            runOnUiThread(() -> {
-                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                Log.i(TAG, on ? "keep screen on" : "screen may sleep");
-            });
+            runOnUiThread(() -> setPlaying(on));
         }
 
         /** The interface language picked in Settings ("" = follow the system), for the splash lines. */
@@ -712,6 +719,15 @@ public class MainActivity extends Activity {
         public void exit() {
             runOnUiThread(() -> moveTaskToBack(true));
         }
+    }
+
+    /** While music plays: the screen stays on, and the app runs as a media player (PlaybackService). */
+    private void setPlaying(boolean on) {
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (on != musicOn) PlaybackService.set(this, on);
+        musicOn = on;
+        Log.i(TAG, on ? "keep screen on" : "screen may sleep");
     }
 
     private void setTv(boolean on) {
@@ -923,6 +939,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         unregisterReceiver(dreams);
+        if (musicOn) PlaybackService.set(this, false);
         AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         am.removeAccessibilityStateChangeListener(a11yChanged);
         am.removeTouchExplorationStateChangeListener(touchChanged);
