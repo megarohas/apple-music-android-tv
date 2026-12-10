@@ -77,10 +77,20 @@ public class MainActivity extends Activity {
     private final AccessibilityManager.AccessibilityStateChangeListener a11yChanged = on -> checkScreenReader();
     private final AccessibilityManager.TouchExplorationStateChangeListener touchChanged = on -> checkScreenReader();
 
-    // Leaving the app pauses the music; the TV's screensaver (a "dream") does not count as leaving.
+    // Leaving the app pauses the music when "keep playing" is off (Settings); the TV's screensaver
+    // (a "dream") never counts as leaving. The screen turning off always pauses.
     private final BroadcastReceiver dreams = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
+            // The box going to sleep (power button, TV off over HDMI-CEC): no one is listening, even
+            // with "keep playing" on. A screensaver doesn't turn the screen off, so it plays on.
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
+                if (web == null) return;
+                Log.i(TAG, "screen off: pause");
+                web.evaluateJavascript("try{if(MusicKit.getInstance().isPlaying&&window.__amtv)__amtv.diag({ev:'paused-screen-off'})}catch(e){}"
+                        + "try{MusicKit.getInstance().pause()}catch(e){}", null);
+                return;
+            }
             dreaming = Intent.ACTION_DREAMING_STARTED.equals(i.getAction());
         }
     };
@@ -125,6 +135,7 @@ public class MainActivity extends Activity {
         playFrom(getIntent());
         IntentFilter f = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
         f.addAction(Intent.ACTION_DREAMING_STOPPED);
+        f.addAction(Intent.ACTION_SCREEN_OFF);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(dreams, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(dreams, f);
     }
@@ -141,6 +152,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        if (keepPlaying()) {                                  // music goes on outside the app (Settings)
+            started = false;
+            return;
+        }
         started = false;
         pages.postDelayed(pauseIfLeft, 1200);
     }
@@ -663,6 +678,17 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> pendingPlay = null);
         }
 
+        /** Settings: keep the music going on the TV's home screen and in other apps (off by default). */
+        @JavascriptInterface
+        public boolean keepPlayingOn() {
+            return keepPlaying();
+        }
+
+        @JavascriptInterface
+        public void setKeepPlaying(boolean on) {
+            getSharedPreferences("amtv", MODE_PRIVATE).edit().putBoolean("keepPlaying", on).apply();
+        }
+
         /** Music is playing: keep the screen on so the TV's screensaver doesn't cover the player. */
         @JavascriptInterface
         public void playing(boolean on) {
@@ -930,6 +956,11 @@ public class MainActivity extends Activity {
         for (WebView p : popups) p.destroy();
         web.destroy();
         super.onDestroy();
+    }
+
+    /** Settings: music goes on outside the app (off by default: leaving the app pauses it). */
+    private boolean keepPlaying() {
+        return getSharedPreferences("amtv", MODE_PRIVATE).getBoolean("keepPlaying", false);
     }
 
     private static String js(String s) {

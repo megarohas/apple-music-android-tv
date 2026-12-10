@@ -175,7 +175,7 @@ O app carrega o player web da Apple e restaura a sua sessão; a tela de abertura
 
 <details><summary><b>A música continua tocando quando eu saio do app?</b></summary>
 
-Ela é pausada quando você sai do app (botão Início, outro app) e continua tocando sob o protetor de tela da TV.
+Ela é pausada quando você sai do app (botão Início, outro app) e continua tocando sob o protetor de tela da TV. Para continuar tocando na tela inicial da TV e em outros apps, ative Configurações → *Música fora do app*; ela ainda é pausada quando a TV é desligada.
 </details>
 
 <details><summary><b>O conteúdo é de outro país</b></summary>

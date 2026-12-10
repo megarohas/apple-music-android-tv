@@ -175,7 +175,7 @@ Die App lädt Apples Webplayer und stellt deine Anmeldung wieder her; der Ladebi
 
 <details><summary><b>Läuft die Musik weiter, wenn ich die App verlasse?</b></summary>
 
-Sie pausiert, wenn du die App verlässt (Home-Taste, andere App), und spielt unter dem Bildschirmschoner des Fernsehers weiter.
+Sie pausiert, wenn du die App verlässt (Home-Taste, andere App), und spielt unter dem Bildschirmschoner des Fernsehers weiter. Damit sie auf dem Startbildschirm des Fernsehers und in anderen Apps weiterläuft, schalte Einstellungen → *Musik außerhalb der App* ein; beim Ausschalten des Fernsehers pausiert sie trotzdem.
 </details>
 
 <details><summary><b>Die Inhalte stammen aus einem anderen Land</b></summary>

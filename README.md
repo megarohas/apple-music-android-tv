@@ -173,7 +173,7 @@ The app loads Apple's web player and restores your sign-in; the start screen sho
 
 <details><summary><b>Does the music keep playing when I leave the app?</b></summary>
 
-It pauses when you leave the app (Home button, another app), and keeps playing under the TV's screensaver.
+It pauses when you leave the app (Home button, another app), and keeps playing under the TV's screensaver. To keep it playing on the TV's home screen and in other apps, turn on Settings → *Music outside the app*; it still pauses when the TV is turned off.
 </details>
 
 <details><summary><b>The content is from another country</b></summary>
