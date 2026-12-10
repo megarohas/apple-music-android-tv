@@ -64,7 +64,7 @@ It is free, open source and contains **no hacks**: under the hood it runs **Appl
 - 🌐 **Nine interface languages** — English, Deutsch, Español, Français, Português, Русский, हिन्दी, 日本語 and 简体中文. It follows the TV's language; Settings → Language lists them all, each under its own name.
 - 🐢 **Fast on weak TV boxes** — tuned on a Xiaomi TV Box S (4×Cortex-A55, Mali-G31, 2 GB RAM): idle CPU ≈ 0 %, no endless animations, nothing downloaded in the background.
 - 🖱️ **Website mode** — the full Apple Music website with an on-screen pointer, for anything the TV interface doesn't do yet.
-- 🔄 **Updates** — checks GitHub for a newer release at each start, every 12 hours while it runs, and from Settings → *Check for updates*; one OK downloads it and Android asks to confirm the install.
+- 🔄 **Updates** — checks GitHub for a newer release at each start, every 12 hours while it runs (never while music plays), and from Settings → *Check for updates*; one OK downloads it and Android asks to confirm the install.
 
 ## Install
 

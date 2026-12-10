@@ -664,7 +664,7 @@ public class MainActivity extends Activity {
         /** Settings: "Check for updates", where this build knows where its updates come from. */
         @JavascriptInterface
         public boolean updatable() {
-            return Updater.source(MainActivity.this) != null;
+            return Updater.updatable(MainActivity.this);
         }
 
         @JavascriptInterface
@@ -737,13 +737,22 @@ public class MainActivity extends Activity {
 
     private boolean updateChecked;
 
-    /** While the app runs (it often stays in memory for days on a TV): check again every 12 hours. */
+    /**
+     * While the app runs: check again every 12 hours. A TV keeps the app in memory for days, and
+     * coming back to it from the home screen is not a new start, so the start check alone may not
+     * come for weeks. Never while music plays (the screen is kept on): it waits for a quiet moment.
+     */
     private final Runnable checkUpdateLater = new Runnable() {
         @Override
         public void run() {
             if (isDestroyed()) return;
+            android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            if ((getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0) {
+                h.postDelayed(this, 30 * 60_000L);
+                return;
+            }
             Updater.check(MainActivity.this, false, MainActivity.this::str);
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this, 12 * 3600_000L);
+            h.postDelayed(this, 12 * 3600_000L);
         }
     };
 

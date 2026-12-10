@@ -3,10 +3,9 @@ package com.megarohas.amtv;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
-import android.content.BroadcastReceiver;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Build;
@@ -31,16 +30,14 @@ import java.util.regex.Pattern;
  * Settings; when a newer build is out, one OK downloads it and Android's own installer asks to
  * confirm (Android 10 has no silent install for apps outside the Play Store).
  *
- * By default: this project's latest release (vX.Y.Z, asset amtv.apk), compared with versionName.
- * A build may say otherwise in assets/update.json, {"repo","tag","apk"}: a fork's CI pointing at
- * its own pre-release, with "versionCode: N" in the release notes.
+ * This project's latest release (vX.Y.Z, asset amtv.apk), compared with versionName.
  */
 final class Updater {
     private static final String TAG = MainActivity.TAG;
     private static final long EVERY = 60_000L;              // starts close together (a profile switch): one check
-    private static final Pattern VERSION = Pattern.compile("versionCode:\\s*(\\d+)");
     private static final Pattern SEMVER = Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)");
-    private static final String DEFAULT = "{\"repo\":\"megarohas/apple-music-android-tv\",\"tag\":\"\",\"apk\":\"amtv.apk\"}";
+    private static final String RELEASES = "https://api.github.com/repos/megarohas/apple-music-android-tv/releases/latest";
+    private static final String APK = "amtv.apk";
 
     interface Strings {
         String get(String name, Object... args);
@@ -48,23 +45,9 @@ final class Updater {
 
     private Updater() {}
 
-    /** Where updates come from: assets/update.json if the build has one, else this project's releases. */
-    static JSONObject source(Context c) {
-        String json = null;
-        try (InputStream in = c.getAssets().open("update.json")) {
-            json = new String(readAll(in, 4096), "UTF-8");
-        } catch (Exception e) { /* none: the default */ }
-        // The project's releases are the official package: a renamed build (make dev) can't take them.
-        if (json == null && !c.getPackageName().equals(Updater.class.getPackage().getName())) return null;
-        if (json == null) json = DEFAULT;
-        try {
-            JSONObject o = new JSONObject(json);
-            String repo = o.optString("repo"), tag = o.optString("tag"), apk = o.optString("apk");
-            boolean ok = repo.matches("[\\w.-]+/[\\w.-]+") && tag.matches("[\\w.-]*") && apk.matches("[\\w.-]+\\.apk");
-            return ok ? o : null;
-        } catch (Exception e) {
-            return null;
-        }
+    /** The project's releases are the official package: a renamed build (make dev) can't take them. */
+    static boolean updatable(Context c) {
+        return c.getPackageName().equals(Updater.class.getPackage().getName());
     }
 
     /** 1.0.9 → 1000009, so versions compare as numbers; -1 when there is none. */
@@ -75,8 +58,7 @@ final class Updater {
 
     /** manual: from Settings (always checks, and says when there is nothing new). */
     static void check(Activity a, boolean manual, Strings s) {
-        JSONObject src = source(a);
-        if (src == null) {
+        if (!updatable(a)) {
             if (manual) toast(a, s.get("update_not_this_build"));
             return;
         }
@@ -88,31 +70,21 @@ final class Updater {
         }
         new Thread(() -> {
             try {
-                String tag = src.getString("tag");
-                JSONObject rel = new JSONObject(new String(get("https://api.github.com/repos/" + src.getString("repo")
-                        + (tag.isEmpty() ? "/releases/latest" : "/releases/tags/" + tag), 1 << 20), "UTF-8"));
-                long remote, local;
-                if (tag.isEmpty()) {                      // a project release: vX.Y.Z against versionName
-                    remote = semver(rel.optString("tag_name"));
-                    local = semver(localVersionName(a));
-                    if (local < 0) local = Long.MAX_VALUE;
-                } else {                                  // a fork's build: "versionCode: N" in its notes
-                    Matcher m = VERSION.matcher(rel.optString("body"));
-                    remote = m.find() ? Long.parseLong(m.group(1)) : -1;
-                    local = localVersion(a);
-                }
+                JSONObject rel = new JSONObject(new String(get(RELEASES, 1 << 20), "UTF-8"));
+                long remote = semver(rel.optString("tag_name")), local = semver(localVersionName(a));
+                if (local < 0) local = Long.MAX_VALUE;
                 String url = null;
                 JSONArray assets = rel.optJSONArray("assets");
                 for (int i = 0; assets != null && i < assets.length(); i++) {
                     JSONObject x = assets.getJSONObject(i);
-                    if (src.getString("apk").equals(x.optString("name"))) url = x.optString("browser_download_url");
+                    if (APK.equals(x.optString("name"))) url = x.optString("browser_download_url");
                 }
                 Log.i(TAG, "update check: local " + local + ", remote " + remote);
                 long newer = remote, mine = local;
                 String apk = url;
                 a.runOnUiThread(() -> {
                     if (a.isFinishing()) return;
-                    String shown = tag.isEmpty() ? rel.optString("tag_name") : String.valueOf(newer);
+                    String shown = rel.optString("tag_name");
                     if (newer > mine && apk != null && apk.startsWith("https://github.com/")) offer(a, apk, shown, s);
                     else if (manual) toast(a, s.get("update_none"));
                 });
@@ -136,7 +108,11 @@ final class Updater {
     private static void install(Activity a, String url, Strings s) {
         if (!a.getPackageManager().canRequestPackageInstalls()) {
             toast(a, s.get("update_allow"));
-            a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
+            try {                                         // not every TV's Settings has this screen
+                a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
+            } catch (ActivityNotFoundException e) {
+                Log.w(TAG, "no unknown-sources screen: " + e);
+            }
             return;
         }
         toast(a, s.get("update_downloading"));
@@ -163,8 +139,8 @@ final class Updater {
                         c.disconnect();
                     }
                     int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? 0x02000000 /* FLAG_MUTABLE */ : 0);
-                    listen(app);
-                    PendingIntent done = PendingIntent.getBroadcast(app, id, new Intent(ACTION).setPackage(app.getPackageName()), flags);
+                    // To UpdateResult, declared in the manifest with exported="false": no other app can reach it.
+                    PendingIntent done = PendingIntent.getBroadcast(app, id, new Intent(app, UpdateResult.class), flags);
                     session.commit(done.getIntentSender());
                 }
                 Log.i(TAG, "update downloaded, installing");
@@ -174,42 +150,6 @@ final class Updater {
                 a.runOnUiThread(() -> toast(app, s.get("update_failed", e.getMessage())));
             }
         }, "amtv-update").start();
-    }
-
-    private static final String ACTION = "com.megarohas.amtv.UPDATE_RESULT";
-    private static boolean listening;
-
-    /** The installer's answer comes back to the running app (registered here, not in the manifest). */
-    private static synchronized void listen(Context app) {
-        if (listening) return;
-        listening = true;
-        IntentFilter f = new IntentFilter(ACTION);
-        if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(new Result(), f, Context.RECEIVER_NOT_EXPORTED);
-        else app.registerReceiver(new Result(), f);
-    }
-
-    /** The installer's answer: show its confirmation, or say why it failed. */
-    static final class Result extends BroadcastReceiver {
-        @Override
-        public void onReceive(Context c, Intent i) {
-            int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (confirm != null) c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } else if (status != PackageInstaller.STATUS_SUCCESS) {
-                String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-                Log.w(TAG, "update failed: " + status + " " + msg);
-                toast(c, "AMTV: " + (msg != null ? msg : "update failed (" + status + ")"));
-            }
-        }
-    }
-
-    private static long localVersion(Context c) {
-        try {
-            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).getLongVersionCode();
-        } catch (Exception e) {
-            return Long.MAX_VALUE;                            // unknown: never offer
-        }
     }
 
     private static String localVersionName(Context c) {
@@ -254,7 +194,7 @@ final class Updater {
         return out.toByteArray();
     }
 
-    private static void toast(Context c, String text) {
+    static void toast(Context c, String text) {
         Toast.makeText(c, text, Toast.LENGTH_LONG).show();
     }
 }

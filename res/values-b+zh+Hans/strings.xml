@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="status_starting">正在启动…</string>
+    <string name="update_available">有可用更新</string>
+    <string name="update_message">AMTV %1$s 已发布。现在安装吗？安装期间音乐会停止。</string>
+    <string name="update_install">安装</string>
+    <string name="update_later">稍后</string>
+    <string name="update_none">AMTV 已是最新版本</string>
+    <string name="update_allow">请允许 AMTV 安装应用，然后重试</string>
+    <string name="update_downloading">正在下载更新…</string>
+    <string name="update_failed">更新失败：%1$s</string>
+    <string name="update_not_this_build">此版本不会自动更新</string>
     <string name="status_opening">正在打开 Apple Music…</string>
     <string name="status_interface">正在载入界面…</string>
     <string name="status_region">正在打开你所在地区的 Apple Music…</string>

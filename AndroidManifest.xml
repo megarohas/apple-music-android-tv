@@ -21,6 +21,8 @@
         android:allowBackup="false"
         android:hardwareAccelerated="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <!-- The installer's answer to an update (Updater.java); not exported: no other app can send it. -->
+        <receiver android:name=".UpdateResult" android:exported="false" />
 
         <!-- configChanges: a remote or keyboard (dis)connecting must not recreate
              the activity, that would tear down the WebView and stop the music. -->
