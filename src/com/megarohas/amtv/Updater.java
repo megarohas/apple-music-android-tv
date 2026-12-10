@@ -95,13 +95,17 @@ final class Updater {
         }, "amtv-update-check").start();
     }
 
+    private static java.lang.ref.WeakReference<AlertDialog> offered = new java.lang.ref.WeakReference<>(null);
+
     private static void offer(Activity a, String url, String version, Strings s) {
-        new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog open = offered.get();
+        if (open != null && open.isShowing()) return;      // the 12-hour check found it again: one is enough
+        offered = new java.lang.ref.WeakReference<>(new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(s.get("update_available"))
                 .setMessage(s.get("update_message", version))
                 .setPositiveButton(s.get("update_install"), (d, w) -> install(a, url, s))
                 .setNegativeButton(s.get("update_later"), null)
-                .show();
+                .show());
     }
 
     /** Download straight into an install session; Android then asks to confirm (PENDING_USER_ACTION). */
