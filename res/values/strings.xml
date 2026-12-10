@@ -8,4 +8,11 @@
     <string name="status_play">Starting the music…</string>
     <string name="error_open">Couldn\'t open %1$s</string>
     <string name="error_retry">Press OK to try again</string>
+    <string name="profile_who">Who\'s listening?</string>
+    <string name="profile_add">Add a profile</string>
+    <string name="profile_rename">Rename this profile</string>
+    <string name="profile_name">Profile name</string>
+    <string name="profile_default">Profile %1$d</string>
+    <string name="profile_delete">Delete “%1$s” and its Apple ID sign-in on this TV?</string>
+    <string name="profile_delete_ok">Delete</string>
 </resources>

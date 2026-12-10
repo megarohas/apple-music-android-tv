@@ -7,4 +7,11 @@
     <string name="status_play">再生を開始しています…</string>
     <string name="error_open">「%1$s」を開けませんでした</string>
     <string name="error_retry">OKを押して再試行</string>
+    <string name="profile_who">誰が聴いていますか？</string>
+    <string name="profile_add">プロフィールを追加</string>
+    <string name="profile_rename">このプロフィールの名前を変更</string>
+    <string name="profile_name">プロフィール名</string>
+    <string name="profile_default">プロフィール %1$d</string>
+    <string name="profile_delete">このテレビから「%1$s」とその Apple ID のサインインを削除しますか？</string>
+    <string name="profile_delete_ok">削除</string>
 </resources>

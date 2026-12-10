@@ -7,4 +7,11 @@
     <string name="status_play">Iniciando la música…</string>
     <string name="error_open">No se pudo abrir %1$s</string>
     <string name="error_retry">Presiona OK para volver a intentarlo</string>
+    <string name="profile_who">¿Quién escucha?</string>
+    <string name="profile_add">Añadir un perfil</string>
+    <string name="profile_rename">Cambiar el nombre de este perfil</string>
+    <string name="profile_name">Nombre del perfil</string>
+    <string name="profile_default">Perfil %1$d</string>
+    <string name="profile_delete">¿Eliminar «%1$s» y su sesión de Apple ID en este televisor?</string>
+    <string name="profile_delete_ok">Eliminar</string>
 </resources>

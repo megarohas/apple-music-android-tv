@@ -58,6 +58,7 @@ It is free, open source and contains **no hacks**: under the hood it runs **Appl
 - 🔍 **Search** — artists, songs, albums, playlists and stations, with search history.
 - 💿 **Album, playlist and artist pages** — Play, Shuffle, Add to Library; popular tracks are marked like in Apple Music.
 - 🎵 **Now Playing** — big cover, smooth track changes, background tinted by the artwork; controls hide by themselves, **←/→ skip tracks** while they are hidden, scrubbing with a smooth knob. Long titles scroll; the cover, title, artist and clock slowly float together, so nothing stays burned into the screen. The TV's screensaver stays away while music plays, and the bars on the Now Playing tab move while it does.
+- 👥 **Profiles** — several Apple IDs on one TV, each with its own sign-in, library cache and region. With more than one, the app asks *Who's listening?* at start; Settings → Profile switches, adds, renames or deletes them.
 - ⭐ **Favorites** — the star in the player (same as ⭐ in Apple Music).
 - 📝 **Lyrics** — word-by-word synced lyrics from Apple Music (switch them on with the lyrics button in the player).
 - 🗣️ **Voice & automation hooks** — start a station or skip tracks from outside the app (see [Automation](#voice-assistants--automation)); works with the open-source voice remote [megarohas_tv_voice](https://github.com/megarohas/megarohas_tv_voice).

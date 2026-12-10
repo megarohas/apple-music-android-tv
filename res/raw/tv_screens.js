@@ -386,6 +386,7 @@
       // Every language under its own name: the item can be found from any of them, and each is one step away.
       item(T.t('Язык'), T.LANGS.map((l) => l[1]).join(' · '), () => T.menu(T.t('Язык'), T.LANGS.map(([id, name]) => (
         { label: name, on: id === T.lang, run: () => { if (id !== T.lang) T.setLang(id); } })))),
+      profilesItem(item),
       item(T.t('Обновить данные'), T.t('Сбросить кэш подборок и медиатеки'), () => { T.forget(''); T.toast(T.t('Кэш сброшен')); }),
       item(T.t('Выйти из Apple ID'), null, () => T.menu(T.t('Выйти из Apple ID?'), [
         { label: T.t('Отмена'), run: () => {} },
@@ -393,6 +394,50 @@
       h('div', { class: 'msg', style: 'margin-top:30px;font-size:13px' },
         T.t('Регион: ') + T.sf().toUpperCase() + T.t(' · Apple Music в браузере, интерфейс для пульта.')));
     T.ready(s);
+  };
+
+  // Several Apple IDs on one TV. Each profile keeps its own sign-in, cache and region; the app
+  // (MainActivity / Profiles.java) starts over on the profile picked, signed out for a new one.
+  let profileLabel = null;                                         // Settings' "Profile: …" line
+  function profilesItem(item) {
+    const st = T.profiles();
+    if (!st) return null;                                          // an app without profiles
+    const name = (id) => (st.list.find((p) => p.id === id) || {}).name || '';
+    const it = item(T.t('Профиль: %s', name(st.current)), T.t('Сменить, добавить, переименовать или удалить'), () => T.profilesMenu());
+    profileLabel = it.querySelector('.a');
+    return it;
+  }
+
+  // quick: from the avatar — the profiles first, the rest behind "Manage profiles…".
+  T.profilesMenu = function (quick) {
+    const st = T.profiles();
+    if (!st) return;
+    const switchTo = st.list.map((p) => ({ label: p.name, on: p.id === st.current, run: () => { if (p.id !== st.current) T.native.useProfile(p.id); } }));
+    const add = st.list.length < 8 ? { label: '+ ' + T.t('Добавить профиль'), run: () => T.native.addProfile() } : null;
+    const manage = [
+      { label: T.t('Переименовать этот профиль'), run: () => T.native.renameProfile() },
+      // The one in use too: the app then starts over on another profile (or signed out on a new one).
+      { label: T.t('Удалить профиль…'), run: () => T.menu(T.t('Удалить какой профиль?'), st.list.map((p) => ({
+        // The confirmation is the app's own dialog (it answers through T.profileDeleted).
+        label: p.name, on: p.id === st.current, run: () => T.native.deleteProfile(p.id),
+      }))) },
+    ];
+    if (quick) T.menu(T.t('Кто слушает?'), [...switchTo, add, { label: T.t('Управление профилями…'), run: () => T.menu(T.t('Профили'), manage.filter(Boolean)) }].filter(Boolean));
+    else T.menu(T.t('Профили'), [...switchTo, add, ...manage].filter(Boolean));
+  };
+
+  // A profile other than this one was deleted, after the app's confirmation dialog.
+  T.profileDeleted = function (ok, name) {
+    T.toast(ok ? T.t('Профиль удалён') : T.t('Не получилось: ') + name);
+    T.profilesChanged();
+  };
+
+  // The profiles changed (renamed in the app's keyboard dialog, one deleted): show it.
+  T.profilesChanged = function () {
+    T.paintAvatar();
+    const st = T.profiles(), el = profileLabel && profileLabel.isConnected ? profileLabel : null;
+    const p = st && st.list.find((x) => x.id === st.current);
+    if (el && p) el.textContent = T.t('Профиль: %s', p.name);
   };
 
   // ---------------------------------------------------------------- detail pages
