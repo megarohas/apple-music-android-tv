@@ -378,7 +378,7 @@
 
   // ---------------------------------------------------------------- settings
 
-  // Music on after leaving the app (TV home screen, another app): on by default.
+  // Music on after leaving the app (TV home screen, another app): off by default, leaving pauses.
   function keepPlayingItem(item) {
     const native = window.AmtvNative;
     if (!native || !native.keepPlayingOn) return null;

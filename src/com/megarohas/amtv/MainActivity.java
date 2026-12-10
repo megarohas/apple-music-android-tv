@@ -678,7 +678,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> pendingPlay = null);
         }
 
-        /** Settings: keep the music going on the TV's home screen and in other apps (the default). */
+        /** Settings: keep the music going on the TV's home screen and in other apps (off by default). */
         @JavascriptInterface
         public boolean keepPlayingOn() {
             return keepPlaying();
@@ -958,9 +958,9 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** Settings: music goes on outside the app (the default); off, leaving the app pauses it. */
+    /** Settings: music goes on outside the app (off by default: leaving the app pauses it). */
     private boolean keepPlaying() {
-        return getSharedPreferences("amtv", MODE_PRIVATE).getBoolean("keepPlaying", true);
+        return getSharedPreferences("amtv", MODE_PRIVATE).getBoolean("keepPlaying", false);
     }
 
     private static String js(String s) {

@@ -175,7 +175,7 @@ La app carga el reproductor web de Apple y restaura tu sesión; la pantalla de a
 
 <details><summary><b>¿La música sigue sonando si salgo de la app?</b></summary>
 
-Se pausa cuando sales de la app (botón de inicio, otra app) y sigue sonando con el protector de pantalla del televisor.
+Se pausa cuando sales de la app (botón de inicio, otra app) y sigue sonando con el protector de pantalla del televisor. Para que siga sonando en la pantalla de inicio del televisor y en otras apps, activa Ajustes → *Música fuera de la app*; aun así se pausa cuando se apaga el televisor.
 </details>
 
 <details><summary><b>El contenido es de otro país</b></summary>

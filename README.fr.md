@@ -175,7 +175,7 @@ L’appli charge le lecteur web d’Apple et rétablit votre connexion ; l’éc
 
 <details><summary><b>La musique continue-t-elle quand je quitte l’appli ?</b></summary>
 
-Elle se met en pause quand vous quittez l’appli (bouton Accueil, autre appli), et continue sous l’écran de veille de la TV.
+Elle se met en pause quand vous quittez l’appli (bouton Accueil, autre appli), et continue sous l’écran de veille de la TV. Pour qu’elle continue sur l’accueil de la TV et dans les autres applis, activez Réglages → *Musique hors de l’app* ; elle se met quand même en pause quand la TV s’éteint.
 </details>
 
 <details><summary><b>Le contenu est celui d’un autre pays</b></summary>
