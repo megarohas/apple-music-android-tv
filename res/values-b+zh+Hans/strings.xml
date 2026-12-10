@@ -7,4 +7,11 @@
     <string name="status_play">正在开始播放…</string>
     <string name="error_open">无法打开 %1$s</string>
     <string name="error_retry">按 OK 重试</string>
+    <string name="profile_who">谁在听？</string>
+    <string name="profile_add">添加个人资料</string>
+    <string name="profile_rename">重命名此个人资料</string>
+    <string name="profile_name">个人资料名称</string>
+    <string name="profile_default">个人资料 %1$d</string>
+    <string name="profile_delete">要删除“%1$s”及其在这台电视上的 Apple ID 登录吗？</string>
+    <string name="profile_delete_ok">删除</string>
 </resources>

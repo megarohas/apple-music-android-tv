@@ -418,18 +418,18 @@
       { label: T.t('Переименовать этот профиль'), run: () => T.native.renameProfile() },
       // The one in use too: the app then starts over on another profile (or signed out on a new one).
       { label: T.t('Удалить профиль…'), run: () => T.menu(T.t('Удалить какой профиль?'), st.list.map((p) => ({
-        label: p.name, on: p.id === st.current, run: () => T.menu(T.t('Удалить «%s» и его вход в Apple ID на этом ТВ?', p.name), [
-          { label: T.t('Отмена'), run: () => {} },
-          { label: T.t('Удалить'), run: () => {
-            const ok = T.native.deleteProfile(p.id);
-            if (p.id === st.current && ok) return;                   // the app is starting over
-            T.toast(ok ? T.t('Профиль удалён') : T.t('Не получилось: ') + p.name);
-            T.profilesChanged();
-          } }]),
+        // The confirmation is the app's own dialog (it answers through T.profileDeleted).
+        label: p.name, on: p.id === st.current, run: () => T.native.deleteProfile(p.id),
       }))) },
     ];
     if (quick) T.menu(T.t('Кто слушает?'), [...switchTo, add, { label: T.t('Управление профилями…'), run: () => T.menu(T.t('Профили'), manage.filter(Boolean)) }].filter(Boolean));
     else T.menu(T.t('Профили'), [...switchTo, add, ...manage].filter(Boolean));
+  };
+
+  // A profile other than this one was deleted, after the app's confirmation dialog.
+  T.profileDeleted = function (ok, name) {
+    T.toast(ok ? T.t('Профиль удалён') : T.t('Не получилось: ') + name);
+    T.profilesChanged();
   };
 
   // The profiles changed (renamed in the app's keyboard dialog, one deleted): show it.

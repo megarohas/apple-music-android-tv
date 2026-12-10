@@ -805,17 +805,32 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * Delete a profile with its sign-in and data. The one in use too: the app then starts over on
-         * the profiles left ("Who's listening?" when several), or signed out on a fresh one if none.
+         * Delete a profile with its sign-in and data, once confirmed in a native dialog: the bridge is
+         * open to every page the WebView shows (website mode too), so the JS menu's word is not enough.
+         * The one in use too: the app then starts over on the profiles left ("Who's listening?" when
+         * several), or signed out on a fresh one if none. Others: the page hears it through profilesChanged.
          */
         @JavascriptInterface
-        public boolean deleteProfile(int id) {
-            if (id != profile) return profiles.remove(MainActivity.this, id, profile);
-            if (profiles.get(id) == null) return false;
-            int left = profiles.removeInUse(id);
-            runOnUiThread(() -> restart(left > 1));
-            return true;
+        public void deleteProfile(int id) {
+            runOnUiThread(() -> confirmDelete(id));
         }
+    }
+
+    private void confirmDelete(int id) {
+        Profiles.Profile p = profiles.get(id);
+        if (p == null) return;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(str("profile_delete", p.name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(str("profile_delete_ok"), (x, w) -> {
+                    if (id == profile) {
+                        restart(profiles.removeInUse(id) > 1);
+                        return;
+                    }
+                    boolean ok = profiles.remove(this, id, profile);
+                    web.evaluateJavascript("window.__tv&&__tv.profileDeleted&&__tv.profileDeleted(" + ok + "," + js(p.name) + ")", null);
+                })
+                .show();
     }
 
     // ---------------------------------------------------------------- profiles

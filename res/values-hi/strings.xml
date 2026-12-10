@@ -7,4 +7,11 @@
     <string name="status_play">संगीत शुरू हो रहा है…</string>
     <string name="error_open">%1$s नहीं खुल सका</string>
     <string name="error_retry">फिर से कोशिश करने के लिए OK दबाएँ</string>
+    <string name="profile_who">कौन सुन रहा है?</string>
+    <string name="profile_add">प्रोफ़ाइल जोड़ें</string>
+    <string name="profile_rename">इस प्रोफ़ाइल का नाम बदलें</string>
+    <string name="profile_name">प्रोफ़ाइल का नाम</string>
+    <string name="profile_default">प्रोफ़ाइल %1$d</string>
+    <string name="profile_delete">इस TV पर “%1$s” और उसका Apple ID साइन-इन हटाएँ?</string>
+    <string name="profile_delete_ok">हटाएँ</string>
 </resources>

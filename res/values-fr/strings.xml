@@ -12,4 +12,6 @@
     <string name="profile_rename">Renommer ce profil</string>
     <string name="profile_name">Nom du profil</string>
     <string name="profile_default">Profil %1$d</string>
+    <string name="profile_delete">Supprimer « %1$s » et sa connexion Apple ID sur cette TV ?</string>
+    <string name="profile_delete_ok">Supprimer</string>
 </resources>
