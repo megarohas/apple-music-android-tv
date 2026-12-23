@@ -71,7 +71,7 @@ Elle est gratuite, open source et ne contient **aucun bidouillage** : elle fait 
 
 ### Ce qu’il faut
 
-- Un appareil **Android TV / Google TV** sous **Android 10 ou plus récent** (boîtiers, clés, TV sous Android TV / Google TV).
+- Un appareil **Android TV / Google TV** sous **Android 9 ou plus récent** (boîtiers, clés, TV sous Android TV / Google TV).
 - Un **abonnement Apple Music** et votre **Apple ID**.
 - 5 minutes.
 
@@ -160,7 +160,7 @@ AMTV ne contourne **pas** les DRM et n’extrait aucun jeton. La musique passe p
 
 <details><summary><b>Est-ce que ça marchera sur mon boîtier TV / ma Fire TV ?</b></summary>
 
-Elle est testée sur une **Xiaomi TV Box S (2e génération), Google TV, Android 14**. Elle devrait marcher sur tout appareil Android TV / Google TV sous Android 10+ avec Widevine (c’est le cas de presque tous les appareils certifiés : Chromecast avec Google TV, NVIDIA Shield, Mi Box, Onn, TV sous Google TV). On nous l’a aussi signalée fonctionnelle sur une TV Changhong (Android 11) et une Sony Bravia (Android TV 12). La Fire TV n’a pas été testée : les retours sont les bienvenus.
+Elle est testée sur une **Xiaomi TV Box S (2e génération), Google TV, Android 14**. Elle devrait marcher sur tout appareil Android TV / Google TV sous Android 9+ avec Widevine (c’est le cas de presque tous les appareils certifiés : Chromecast avec Google TV, NVIDIA Shield, Mi Box, Onn, TV sous Google TV). On nous l’a aussi signalée fonctionnelle sur une TV Changhong (Android 11) et une Sony Bravia (Android TV 12). Elle a aussi été signalée fonctionnelle sur un Fire TV Cube (2e génération, Fire OS 7 = Android 9). Les Fire TV Stick sous Vega OS au lieu de Fire OS n’acceptent pas d’APK.
 </details>
 
 <details><summary><b>Lossless, Dolby Atmos, clips vidéo ?</b></summary>

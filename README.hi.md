@@ -71,7 +71,7 @@
 
 ### क्या चाहिए
 
-- **Android 10 या नए वर्शन** वाला **Android TV / Google TV** डिवाइस (TV बॉक्स, स्टिक, Android TV / Google TV वाले TV)।
+- **Android 9 या नए वर्शन** वाला **Android TV / Google TV** डिवाइस (TV बॉक्स, स्टिक, Android TV / Google TV वाले TV)।
 - **Apple Music सब्सक्रिप्शन** और आपका **Apple ID**।
 - 5 मिनट।
 
@@ -160,7 +160,7 @@ AMTV DRM को बायपास **नहीं** करता और टो�
 
 <details><summary><b>क्या यह मेरे TV बॉक्स / Fire TV पर चलेगा?</b></summary>
 
-इसे **Xiaomi TV Box S (दूसरी पीढ़ी), Google TV, Android 14** पर टेस्ट किया गया है। यह Android 10+ और Widevine वाले किसी भी Android TV / Google TV डिवाइस पर चलना चाहिए (यानी लगभग सभी सर्टिफ़ाइड डिवाइस: Chromecast with Google TV, NVIDIA Shield, Mi Box, Onn, Google TV वाले TV)। लोगों ने बताया है कि यह Changhong TV (Android 11) और Sony Bravia (Android TV 12) पर भी चलता है। Fire TV पर टेस्ट नहीं हुआ है — आपकी रिपोर्ट का स्वागत है।
+इसे **Xiaomi TV Box S (दूसरी पीढ़ी), Google TV, Android 14** पर टेस्ट किया गया है। यह Android 9+ और Widevine वाले किसी भी Android TV / Google TV डिवाइस पर चलना चाहिए (यानी लगभग सभी सर्टिफ़ाइड डिवाइस: Chromecast with Google TV, NVIDIA Shield, Mi Box, Onn, Google TV वाले TV)। लोगों ने बताया है कि यह Changhong TV (Android 11) और Sony Bravia (Android TV 12) पर भी चलता है। इसके Fire TV Cube (दूसरी पीढ़ी, Fire OS 7 = Android 9) पर चलने की भी रिपोर्ट मिली है। Fire OS की जगह Vega OS वाले Fire TV Stick पर APK इंस्टॉल नहीं होते।
 </details>
 
 <details><summary><b>Lossless, Dolby Atmos, म्यूज़िक वीडियो?</b></summary>

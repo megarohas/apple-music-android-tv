@@ -71,7 +71,7 @@
 
 ### Что понадобится
 
-- Устройство на **Android TV / Google TV** с **Android 10 или новее** (приставка, стик или телевизор).
+- Устройство на **Android TV / Google TV** с **Android 9 или новее** (приставка, стик или телевизор).
 - **Подписка Apple Music** и твой **Apple ID**.
 - 5 минут.
 
@@ -160,7 +160,7 @@ AMTV **не обходит** защиту DRM и не вытаскивает т�
 
 <details><summary><b>Заработает ли на моей приставке / Fire TV?</b></summary>
 
-Проверено на **Xiaomi TV Box S (2-го поколения), Google TV, Android 14**. Должно работать на любом устройстве с Android TV / Google TV, Android 10+ и Widevine (а это практически все сертифицированные: Chromecast with Google TV, NVIDIA Shield, Mi Box, телевизоры с Google TV). Ещё пишут, что работает на телевизорах Changhong (Android 11) и Sony Bravia (Android TV 12). На Fire TV не проверялось — будем рады отчётам.
+Проверено на **Xiaomi TV Box S (2-го поколения), Google TV, Android 14**. Должно работать на любом устройстве с Android TV / Google TV, Android 9+ и Widevine (а это практически все сертифицированные: Chromecast with Google TV, NVIDIA Shield, Mi Box, телевизоры с Google TV). Ещё пишут, что работает на телевизорах Changhong (Android 11) и Sony Bravia (Android TV 12). Есть отчёт и о работе на Fire TV Cube (2-го поколения, Fire OS 7 = Android 9). На стики Fire TV с Vega OS вместо Fire OS APK не устанавливаются.
 </details>
 
 <details><summary><b>Lossless, Dolby Atmos, клипы?</b></summary>

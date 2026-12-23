@@ -71,7 +71,7 @@
 
 ### 准备工作
 
-- 一台运行 **Android 10 或更高版本**的 **Android TV / Google TV** 设备（电视盒子、电视棒，或搭载 Android TV / Google TV 的电视机）。
+- 一台运行 **Android 9 或更高版本**的 **Android TV / Google TV** 设备（电视盒子、电视棒，或搭载 Android TV / Google TV 的电视机）。
 - **Apple Music 订阅**和你的 **Apple ID**。
 - 5 分钟时间。
 
@@ -160,7 +160,7 @@ AMTV **不会**绕过 DRM，也不会提取令牌。音乐通过 Apple 官方网
 
 <details><summary><b>能在我的电视盒子 / Fire TV 上运行吗？</b></summary>
 
-已在 **Xiaomi TV Box S（第 2 代）、Google TV、Android 14** 上测试。它应该能在任何运行 Android 10 及以上版本并支持 Widevine 的 Android TV / Google TV 设备上运行（几乎所有通过认证的设备都满足条件：Chromecast with Google TV、NVIDIA Shield、Mi Box、Onn、搭载 Google TV 的电视机）。也有用户反馈它能在 Changhong 电视（Android 11）和 Sony Bravia（Android TV 12）上运行。Fire TV 尚未测试，欢迎反馈。
+已在 **Xiaomi TV Box S（第 2 代）、Google TV、Android 14** 上测试。它应该能在任何运行 Android 9 及以上版本并支持 Widevine 的 Android TV / Google TV 设备上运行（几乎所有通过认证的设备都满足条件：Chromecast with Google TV、NVIDIA Shield、Mi Box、Onn、搭载 Google TV 的电视机）。也有用户反馈它能在 Changhong 电视（Android 11）和 Sony Bravia（Android TV 12）上运行。也有用户反馈它能在 Fire TV Cube（第 2 代，Fire OS 7 即 Android 9）上运行。搭载 Vega OS 而非 Fire OS 的 Fire TV Stick 无法安装 APK。
 </details>
 
 <details><summary><b>支持无损、杜比全景声和音乐视频吗？</b></summary>

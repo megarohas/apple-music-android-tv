@@ -71,7 +71,7 @@ AMTV ist kostenlos, Open Source und enthält **keine Hacks**: Unter der Haube l�
 
 ### Was du brauchst
 
-- Ein Gerät mit **Android TV / Google TV** und **Android 10 oder neuer** (TV-Boxen, Sticks, Fernseher mit Android TV / Google TV).
+- Ein Gerät mit **Android TV / Google TV** und **Android 9 oder neuer** (TV-Boxen, Sticks, Fernseher mit Android TV / Google TV).
 - Ein **Apple Music-Abo** und deine **Apple ID**.
 - 5 Minuten.
 
@@ -160,7 +160,7 @@ AMTV umgeht DRM **nicht** und liest keine Tokens aus. Die Musik läuft über App
 
 <details><summary><b>Läuft es auf meiner TV-Box / meinem Fire TV?</b></summary>
 
-Getestet ist AMTV auf einer **Xiaomi TV Box S (2. Generation), Google TV, Android 14**. Es sollte auf jedem Gerät mit Android TV / Google TV, Android 10+ und Widevine laufen (das sind praktisch alle zertifizierten Geräte: Chromecast with Google TV, NVIDIA Shield, Mi Box, Onn, Fernseher mit Google TV). Gemeldet wurde außerdem, dass es auf einem Changhong-Fernseher (Android 11) und einem Sony Bravia (Android TV 12) läuft. Fire TV ist ungetestet – Berichte sind willkommen.
+Getestet ist AMTV auf einer **Xiaomi TV Box S (2. Generation), Google TV, Android 14**. Es sollte auf jedem Gerät mit Android TV / Google TV, Android 9+ und Widevine laufen (das sind praktisch alle zertifizierten Geräte: Chromecast with Google TV, NVIDIA Shield, Mi Box, Onn, Fernseher mit Google TV). Gemeldet wurde außerdem, dass es auf einem Changhong-Fernseher (Android 11) und einem Sony Bravia (Android TV 12) läuft. Gemeldet wurde es auch für einen Fire TV Cube (2. Generation, Fire OS 7 = Android 9). Auf Fire TV Sticks mit Vega OS statt Fire OS lassen sich keine APKs installieren.
 </details>
 
 <details><summary><b>Lossless, Dolby Atmos, Musikvideos?</b></summary>
