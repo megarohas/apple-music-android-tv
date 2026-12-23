@@ -104,9 +104,8 @@ public class MainActivity extends Activity {
 
         pages = new FrameLayout(this);
         pages.setBackgroundColor(Color.BLACK);
-        web = newPage();
+        web = mainPage();
         pages.addView(web, FILL);
-        web.addJavascriptInterface(new Bridge(), "AmtvNative");
         // Under the splash the site loads, the sign-in is restored from cookies and our interface
         // builds its first screen; it lifts when the page says ready (25 s at most, never stuck).
         root = new FrameLayout(this);
@@ -441,6 +440,13 @@ public class MainActivity extends Activity {
                 AccessibilityServiceInfo.FEEDBACK_SPOKEN | AccessibilityServiceInfo.FEEDBACK_BRAILLE).isEmpty();
     }
 
+    /** The page with the site and our interface: the only one that gets the bridge (popups don't). */
+    private WebView mainPage() {
+        WebView v = newPage();
+        v.addJavascriptInterface(new Bridge(), "AmtvNative");
+        return v;
+    }
+
     private WebView newPage() {
         WebView v = new WebView(this) {
             @Override
@@ -574,8 +580,11 @@ public class MainActivity extends Activity {
                 popups.clear();
                 pages.removeView(web);
                 web.destroy();
-                web = newPage();
+                // Nothing plays any more, and the new page needs its bridge like the first one.
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                web = mainPage();
                 pages.addView(web, 0, FILL);
+                showSplash(str("status_interface"));
                 web.loadUrl(home());
             } else {
                 close(v);
