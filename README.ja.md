@@ -71,7 +71,7 @@
 
 ### 必要なもの
 
-- **Android 10 以降**を搭載した **Android TV / Google TV** デバイス（TV ボックス、スティック、Android TV / Google TV 搭載のテレビ）。
+- **Android 9 以降**を搭載した **Android TV / Google TV** デバイス（TV ボックス、スティック、Android TV / Google TV 搭載のテレビ）。
 - **Apple Music のサブスクリプション**と **Apple ID**。
 - 5 分ほどの時間。
 
@@ -160,7 +160,7 @@ AMTV は DRM を回避したり、トークンを抜き出したりは**しま�
 
 <details><summary><b>手持ちの TV ボックスや Fire TV で動きますか？</b></summary>
 
-**Xiaomi TV Box S（第 2 世代）、Google TV、Android 14** で動作を確認しています。Android 10 以降と Widevine を備えた Android TV / Google TV デバイスなら動くはずです（認定デバイスのほぼすべてが該当します：Chromecast with Google TV、NVIDIA Shield、Mi Box、Onn、Google TV 搭載のテレビ）。Changhong のテレビ（Android 11）や Sony Bravia（Android TV 12）で動いたという報告もあります。Fire TV は未検証です。報告をお待ちしています。
+**Xiaomi TV Box S（第 2 世代）、Google TV、Android 14** で動作を確認しています。Android 9 以降と Widevine を備えた Android TV / Google TV デバイスなら動くはずです（認定デバイスのほぼすべてが該当します：Chromecast with Google TV、NVIDIA Shield、Mi Box、Onn、Google TV 搭載のテレビ）。Changhong のテレビ（Android 11）や Sony Bravia（Android TV 12）で動いたという報告もあります。Fire TV Cube（第 2 世代、Fire OS 7 = Android 9）で動いたという報告もあります。Fire OS ではなく Vega OS を搭載した Fire TV Stick には APK をインストールできません。
 </details>
 
 <details><summary><b>ロスレス、Dolby Atmos、ミュージックビデオは？</b></summary>

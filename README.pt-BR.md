@@ -71,7 +71,7 @@ O **AMTV** dá à sua TV um app do Apple Music de verdade:
 
 ### O que você precisa
 
-- Um aparelho **Android TV / Google TV** com **Android 10 ou mais recente** (TV boxes, sticks, TVs com Android TV / Google TV).
+- Um aparelho **Android TV / Google TV** com **Android 9 ou mais recente** (TV boxes, sticks, TVs com Android TV / Google TV).
 - Uma **assinatura do Apple Music** e seu **Apple ID**.
 - 5 minutos.
 
@@ -160,7 +160,7 @@ O AMTV **não** contorna o DRM nem extrai tokens. A música toca pelo player web
 
 <details><summary><b>Funciona no meu TV box / Fire TV?</b></summary>
 
-Ele é testado em um **Xiaomi TV Box S (2ª geração), Google TV, Android 14**. Deve funcionar em qualquer aparelho Android TV / Google TV com Android 10+ e Widevine (ou seja, praticamente todos os aparelhos certificados: Chromecast with Google TV, NVIDIA Shield, Mi Box, Onn, TVs com Google TV). Também há relatos de que funciona em uma TV Changhong (Android 11) e em uma Sony Bravia (Android TV 12). O Fire TV não foi testado — relatos são bem-vindos.
+Ele é testado em um **Xiaomi TV Box S (2ª geração), Google TV, Android 14**. Deve funcionar em qualquer aparelho Android TV / Google TV com Android 9+ e Widevine (ou seja, praticamente todos os aparelhos certificados: Chromecast with Google TV, NVIDIA Shield, Mi Box, Onn, TVs com Google TV). Também há relatos de que funciona em uma TV Changhong (Android 11) e em uma Sony Bravia (Android TV 12). Há também um relato de que funciona em um Fire TV Cube (2ª geração, Fire OS 7 = Android 9). Os Fire TV Stick com Vega OS em vez de Fire OS não aceitam APKs.
 </details>
 
 <details><summary><b>Lossless, Dolby Atmos, videoclipes?</b></summary>
